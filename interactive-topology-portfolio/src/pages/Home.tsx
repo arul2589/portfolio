@@ -3,6 +3,7 @@ import { projects } from '../data/projects';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { DownloadLink, ExtLink, LinkButton } from '../components/ui';
 import { useState } from 'react';
+import { Reveal } from '../components/Reveal';
 import { IntroBuild, shouldPlayIntro } from '../features/home/IntroBuild';
 import { HomeGraph } from '../features/home/HomeGraph';
 import { ProjectCard } from '../features/projects/ProjectCard';
@@ -38,7 +39,7 @@ export function Home() {
       {intro && <IntroBuild onDone={() => setIntro(false)} />}
       <section className="mx-auto w-full max-w-5xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16" aria-labelledby="hero-h">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-10 sm:text-left">
-          <div className="shrink-0 rounded-full bg-gradient-to-br from-ai via-infra to-net p-[3px]">
+          <div className="photo-ring shrink-0 rounded-full bg-gradient-to-br from-ai via-infra to-net p-[3px]">
             {profile.photo ? (
               <img src={profile.photo} alt="Arul Murugan" width={160} height={160} className="h-32 w-32 rounded-full object-cover object-top sm:h-40 sm:w-40" />
             ) : (
@@ -50,7 +51,7 @@ export function Home() {
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-infra">{profile.location}</p>
             <h1 id="hero-h" className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              <span className="bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-transparent">{profile.name}</span>
+              <span className="name-gradient bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-transparent">{profile.name}</span>
             </h1>
             <p className="mt-2 text-lg text-fg">Infrastructure Automation Engineer · GenAI &amp; Agentic AI</p>
             <p className="mt-3 max-w-xl text-muted">
@@ -65,22 +66,25 @@ export function Home() {
         </div>
       </section>
 
+      <Reveal>
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="exp-h">
-        <h2 id="exp-h" className="mb-4 text-xl font-bold">What I do</h2>
+        <h2 id="exp-h" className="h-accent mb-5 text-2xl font-bold">What I do</h2>
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {expertise.map((e) => (
-            <li key={e.label} className={`rounded-2xl border p-4 ${e.box}`}>
+            <li key={e.label} className={`lift rounded-2xl border p-4 ${e.box}`}>
               <p className={`font-semibold ${e.text}`}>{e.label}</p>
               <p className="mt-1 text-sm text-muted">{e.note}</p>
             </li>
           ))}
         </ul>
       </section>
+      </Reveal>
 
       <HomeGraph active={!intro} />
 
+      <Reveal>
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="journey-h">
-        <h2 id="journey-h" className="mb-4 text-xl font-bold">My journey</h2>
+        <h2 id="journey-h" className="h-accent mb-5 text-2xl font-bold">My journey</h2>
         <ol className="space-y-3 border-l border-line pl-5">
           {milestones.map((m) => (
             <li key={m.year} className="relative">
@@ -92,9 +96,11 @@ export function Home() {
         </ol>
         <div className="mt-4"><LinkButton to="/experience">Full experience</LinkButton></div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="proj-h">
-        <h2 id="proj-h" className="mb-4 text-xl font-bold">Selected projects</h2>
+        <h2 id="proj-h" className="h-accent mb-5 text-2xl font-bold">Selected projects</h2>
         <ul className="grid gap-5 md:grid-cols-2">
           {shown.map((p) => (
             <li key={p.id}><ProjectCard project={p} /></li>
@@ -105,9 +111,11 @@ export function Home() {
           <LinkButton to="/topology" variant="secondary">Explore my network graph</LinkButton>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="mx-auto mt-14 w-full max-w-5xl px-4 pb-4 sm:px-6" aria-labelledby="contact-h">
-        <div className="rounded-3xl border border-ai/40 bg-surface p-8 text-center">
+        <div className="connect-card rounded-3xl border border-ai/40 bg-surface p-8 text-center">
           <h2 id="contact-h" className="text-2xl font-bold sm:text-3xl">Let’s connect</h2>
           <p className="mx-auto mt-3 max-w-xl text-muted">Open to GenAI, Agentic AI and infrastructure automation roles, and to AI and automation projects.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -116,6 +124,7 @@ export function Home() {
           </div>
         </div>
       </section>
+      </Reveal>
     </>
   );
 }

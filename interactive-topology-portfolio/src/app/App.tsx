@@ -37,6 +37,13 @@ function Shell({ children }: { children: React.ReactNode }) {
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
 
+  useEffect(() => {
+    const on = () => document.body.classList.toggle('scrolled', window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
   return (
     <>
       {pathname !== '/topology' && <NeuralBackground />}

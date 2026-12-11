@@ -43,7 +43,7 @@ export function Badge({ children, tone = 'muted' }: { children: ReactNode; tone?
 }
 
 const base =
-  'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2';
+  'btn-hover inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold focus-visible:outline-2';
 const variants = {
   primary: 'bg-ai text-bg hover:bg-[#b9a2fb]',
   secondary: 'border border-infra/60 text-infra hover:bg-infra/10',

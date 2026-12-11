@@ -7,7 +7,7 @@ const tone = { preview: 'exp', demo: 'ok', private: 'muted', 'in-development': '
 
 export function ProjectCard({ project: p }: { project: Project }) {
   return (
-    <article className={`${card} flex h-full flex-col transition-colors hover:border-ai/60`}>
+    <article className={`${card} lift flex h-full flex-col hover:border-ai/60`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Badge tone={tone[p.releaseStatus]}>{releaseLabel[p.releaseStatus]}</Badge>
         <span className="font-mono text-xs text-muted">{p.category}</span>
