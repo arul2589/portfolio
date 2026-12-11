@@ -4,6 +4,9 @@ import { profile } from '../../data/profile';
 const COLOURS = ['#a78bfa', '#38bdf8', '#2dd4bf', '#fbbf24'];
 const FILLS = ['bg-ai/20 border-ai', 'bg-infra/20 border-infra', 'bg-net/20 border-net', 'bg-exp/20 border-exp'];
 const SUB = 'Infrastructure Automation Engineer · GenAI & Agentic AI';
+const L1 = '16+ years in enterprise infrastructure,';
+const L2 = '10+ in Infoblox DDI. Now building AI agents.';
+const LABELS: Record<string, string> = { b1: 'Resume', b2: 'LinkedIn', b3: 'GitHub', c1: 'GenAI & Agentic', c2: 'Infoblox DDI', c3: 'Automation', c4: 'Cloud & Network' };
 
 /** Slots the "cursors" draw, in order. `cls` is the wireframe shape of each slot. */
 const slots = [
@@ -70,8 +73,8 @@ export function IntroBuild({ onDone }: { onDone: () => void }) {
   // Typing the name and the headline.
   useEffect(() => {
     if (phase !== 2) return;
-    const total = profile.name.length + SUB.length;
-    const iv = window.setInterval(() => setTyped((n) => Math.min(total, n + 2)), 45);
+    const total = profile.name.length + SUB.length + L1.length + L2.length;
+    const iv = window.setInterval(() => setTyped((n) => Math.min(total, n + 4)), 40);
     return () => window.clearInterval(iv);
   }, [phase]);
 
@@ -88,7 +91,10 @@ export function IntroBuild({ onDone }: { onDone: () => void }) {
   }, [phase, typed]);
 
   const name = profile.name.slice(0, typed);
-  const sub = SUB.slice(0, Math.max(0, typed - profile.name.length));
+  const subT = Math.max(0, typed - profile.name.length);
+  const sub = SUB.slice(0, subT);
+  const l1 = L1.slice(0, Math.max(0, subT - SUB.length));
+  const l2 = L2.slice(0, Math.max(0, subT - SUB.length - L1.length));
 
   return (
     <div
@@ -106,19 +112,19 @@ export function IntroBuild({ onDone }: { onDone: () => void }) {
 
       <div className="mx-auto flex h-full w-full max-w-5xl flex-col justify-center gap-5 px-5 sm:px-8" aria-hidden="true">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
-          <Slot i={0} phase={phase} refs={refs} />
+          <Slot i={0} phase={phase} refs={refs} photo />
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <Slot i={1} phase={phase} refs={refs} text={name} big />
             <Slot i={2} phase={phase} refs={refs} text={sub} />
-            <Slot i={3} phase={phase} refs={refs} />
-            <Slot i={4} phase={phase} refs={refs} />
-            <div className="flex gap-3"><Slot i={5} phase={phase} refs={refs} /><Slot i={6} phase={phase} refs={refs} /><Slot i={7} phase={phase} refs={refs} /></div>
+            <Slot i={3} phase={phase} refs={refs} text={l1} />
+            <Slot i={4} phase={phase} refs={refs} text={l2} />
+            <div className="flex gap-3">{[5, 6, 7].map((i) => <Slot key={i} i={i} phase={phase} refs={refs} text={phase >= 3 ? LABELS[slots[i].id] : ''} small />)}</div>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[8, 9, 10, 11].map((i) => <Slot key={i} i={i} phase={phase} refs={refs} fill={FILLS[i - 8]} />)}
+          {[8, 9, 10, 11].map((i) => <Slot key={i} i={i} phase={phase} refs={refs} fill={FILLS[i - 8]} text={phase >= 3 ? LABELS[slots[i].id] : ''} small />)}
         </div>
-        <Slot i={12} phase={phase} refs={refs} fill="bg-ai/10 border-ai/60" />
+        <Slot i={12} phase={phase} refs={refs} fill="bg-ai/10 border-ai/60" mini />
       </div>
 
       {pos.map((p, i) => (
@@ -143,9 +149,9 @@ export function IntroBuild({ onDone }: { onDone: () => void }) {
 }
 
 function Slot({
-  i, phase, refs, text, big, fill,
+  i, phase, refs, text, big, fill, photo, small, mini,
 }: {
-  i: number; phase: number; refs: React.MutableRefObject<(HTMLDivElement | null)[]>; text?: string; big?: boolean; fill?: string;
+  i: number; phase: number; refs: React.MutableRefObject<(HTMLDivElement | null)[]>; text?: string; big?: boolean; fill?: string; photo?: boolean; small?: boolean; mini?: boolean;
 }) {
   const drawn = phase >= 1;
   const coloured = phase >= 3;
@@ -157,11 +163,27 @@ function Slot({
       } ${coloured && fill ? fill : coloured && i < 8 ? 'border-infra/70 bg-infra/10' : 'border-line bg-transparent'}`}
       style={{ transitionDelay: drawn && phase === 1 ? `${i * 70}ms` : '0ms', borderStyle: phase >= 3 ? 'solid' : 'dashed' }}
     >
+      {photo && coloured && profile.photo ? <img src={profile.photo} alt="" className="-mx-2 h-full w-[calc(100%+1rem)] object-cover object-top" /> : null}
+      {mini && coloured ? <MiniGraph /> : null}
       {text ? (
-        <span className={`whitespace-nowrap font-bold ${big ? 'bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-2xl text-transparent sm:text-4xl' : 'text-[10px] text-fg sm:text-base'}`}>
+        <span className={`whitespace-nowrap ${small ? 'text-xs font-semibold text-fg sm:text-sm' : 'font-bold'} ${big ? 'bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-2xl text-transparent sm:text-4xl' : 'text-[10px] text-fg sm:text-base'}`}>
           {text}
         </span>
       ) : null}
     </div>
+  );
+}
+
+const MINI: [number, number][] = [[50, 50], [20, 28], [80, 28], [22, 74], [78, 72], [50, 14], [50, 88], [36, 50], [66, 50]];
+function MiniGraph() {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" className="h-full w-full">
+      {MINI.slice(1).map(([x, y], k) => (
+        <line key={`l${k}`} x1="50" y1="50" x2={x} y2={y} stroke="#5b6b86" strokeWidth="0.8" />
+      ))}
+      {MINI.map(([x, y], k) => (
+        <circle key={k} cx={x} cy={y} r={k === 0 ? 5 : 3} fill={COLOURS[k % 4]} className="kg-pop" />
+      ))}
+    </svg>
   );
 }

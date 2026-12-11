@@ -96,3 +96,14 @@ body.scrolled header.sticky { box-shadow: 0 8px 30px -18px rgba(0,0,0,0.9); back
 @media (prefers-reduced-motion: reduce) {
   .reveal-hidden { opacity: 1; transform: none; }
 }
+
+/* hero builds itself, piece by piece */
+.hero-in { animation: hero-pop 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.hero-seq > * { animation: hero-rise 0.7s ease-out both; }
+.hero-seq > :nth-child(1) { animation-delay: 0.15s; }
+.hero-seq > :nth-child(2) { animation-delay: 0.35s; }
+.hero-seq > :nth-child(3) { animation-delay: 0.55s; }
+.hero-seq > :nth-child(4) { animation-delay: 0.75s; }
+.hero-seq > :nth-child(5) { animation-delay: 0.95s; }
+@keyframes hero-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

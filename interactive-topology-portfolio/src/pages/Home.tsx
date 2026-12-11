@@ -39,7 +39,7 @@ export function Home() {
       {intro && <IntroBuild onDone={() => setIntro(false)} />}
       <section className="mx-auto w-full max-w-5xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16" aria-labelledby="hero-h">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-10 sm:text-left">
-          <div className="photo-ring shrink-0 rounded-full bg-gradient-to-br from-ai via-infra to-net p-[3px]">
+          <div className="hero-in photo-ring shrink-0 rounded-full bg-gradient-to-br from-ai via-infra to-net p-[3px]">
             {profile.photo ? (
               <img src={profile.photo} alt="Arul Murugan" width={160} height={160} className="h-32 w-32 rounded-full object-cover object-top sm:h-40 sm:w-40" />
             ) : (
@@ -48,7 +48,7 @@ export function Home() {
               </div>
             )}
           </div>
-          <div>
+          <div className="hero-seq">
             <p className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-infra">{profile.location}</p>
             <h1 id="hero-h" className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               <span className="name-gradient bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-transparent">{profile.name}</span>
@@ -70,11 +70,11 @@ export function Home() {
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="exp-h">
         <h2 id="exp-h" className="h-accent mb-5 text-2xl font-bold">What I do</h2>
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {expertise.map((e) => (
-            <li key={e.label} className={`lift rounded-2xl border p-4 ${e.box}`}>
+          {expertise.map((e, i) => (
+            <Reveal key={e.label} delay={i * 130} as="li" className={`lift rounded-2xl border p-4 ${e.box}`}>
               <p className={`font-semibold ${e.text}`}>{e.label}</p>
               <p className="mt-1 text-sm text-muted">{e.note}</p>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </section>
