@@ -2,6 +2,8 @@ import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { DownloadLink, ExtLink, LinkButton } from '../components/ui';
+import { useState } from 'react';
+import { IntroBuild, shouldPlayIntro } from '../features/home/IntroBuild';
 import { HomeGraph } from '../features/home/HomeGraph';
 import { ProjectCard } from '../features/projects/ProjectCard';
 
@@ -23,6 +25,7 @@ const milestones = [
 ];
 
 export function Home() {
+  const [intro, setIntro] = useState(() => shouldPlayIntro());
   usePageMeta(
     profile.name,
     'Infrastructure automation engineer with 16+ years in enterprise infrastructure and 10+ years in Infoblox DDI, building AI agents, RAG applications and automation.',
@@ -32,11 +35,12 @@ export function Home() {
 
   return (
     <>
+      {intro && <IntroBuild onDone={() => setIntro(false)} />}
       <section className="mx-auto w-full max-w-5xl px-4 pb-6 pt-10 sm:px-6 sm:pt-16" aria-labelledby="hero-h">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:gap-10 sm:text-left">
           <div className="shrink-0 rounded-full bg-gradient-to-br from-ai via-infra to-net p-[3px]">
             {profile.photo ? (
-              <img src={profile.photo} alt="Arul Murugan" width={160} height={160} className="h-32 w-32 rounded-full object-cover sm:h-40 sm:w-40" />
+              <img src={profile.photo} alt="Arul Murugan" width={160} height={160} className="h-32 w-32 rounded-full object-cover object-top sm:h-40 sm:w-40" />
             ) : (
               <div className="flex h-32 w-32 items-center justify-center rounded-full bg-surface text-4xl font-bold sm:h-40 sm:w-40 sm:text-5xl" aria-hidden="true">
                 <span className="bg-gradient-to-br from-ai via-infra to-net bg-clip-text text-transparent">AM</span>
@@ -73,7 +77,7 @@ export function Home() {
         </ul>
       </section>
 
-      <HomeGraph />
+      <HomeGraph active={!intro} />
 
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="journey-h">
         <h2 id="journey-h" className="mb-4 text-xl font-bold">My journey</h2>

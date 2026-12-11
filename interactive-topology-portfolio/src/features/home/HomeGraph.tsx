@@ -2,14 +2,18 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ForceGraph } from '../topology/ForceGraph';
 import { computeVisible, getNode, isExpandable } from '../topology/model';
+import { useAutoBuild } from '../topology/useAutoBuild';
 
 /** A compact, live knowledge graph for the home page. Tap a node to grow the graph from it. */
-export function HomeGraph() {
+export function HomeGraph({ active = true }: { active?: boolean }) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const visible = useMemo(() => computeVisible(expanded, 'all'), [expanded]);
 
+  const stopAuto = useAutoBuild(active, setExpanded);
+
   const select = useCallback((id: string) => {
+    stopAuto();
     const n = getNode(id);
     if (!n) return;
     const wasSelected = selectedId === id;
@@ -22,7 +26,7 @@ export function HomeGraph() {
       }
       return next;
     });
-  }, [selectedId]);
+  }, [selectedId, stopAuto]);
 
   const node = selectedId ? getNode(selectedId) : null;
 
@@ -47,7 +51,7 @@ export function HomeGraph() {
             <Link to={`/topology?node=${node.id}`} className="text-infra underline underline-offset-4 hover:text-fg">See details in the full graph</Link>
           </>
         ) : (
-          'Tap any node and its connections grow out of it. Tap again to fold it back.'
+          'The graph builds itself. Tap any node to take over; tap again to fold it back.'
         )}
       </p>
     </section>

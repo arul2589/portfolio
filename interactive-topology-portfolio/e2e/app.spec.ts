@@ -55,9 +55,32 @@ async function settled(page: Page) {
   await page.waitForSelector('svg.kg[data-settled="true"]', { timeout: 20000 });
 }
 
+test.describe('intro', () => {
+  test('the page builds itself on open and can be skipped', async ({ page }) => {
+    await page.goto('/?intro=1');
+    const intro = page.getByRole('region', { name: 'Intro animation' });
+    await expect(intro).toBeVisible();
+    await page.getByRole('button', { name: 'Skip intro' }).click();
+    await expect(intro).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Arul Murugan' })).toBeVisible();
+  });
+  test('the intro never runs in automated or repeat visits', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'Intro animation' })).toHaveCount(0);
+  });
+});
+
 test.describe('topology', () => {
-  test('touching a node expands it, touching again folds it, Escape closes and returns focus', async ({ page }) => {
+  test('the graph builds itself on open and stops when the visitor takes over', async ({ page }) => {
     await page.goto('/topology');
+    const graph = page.getByTestId('graph');
+    await expect(graph.getByRole('button', { name: 'Knowledge Graph RAG' })).toHaveCount(0);
+    // Without any interaction the clusters open one after another.
+    await expect(graph.getByRole('button', { name: 'Knowledge Graph RAG' })).toBeVisible({ timeout: 15000 });
+    await expect(graph.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-expanded', 'true');
+  });
+  test('touching a node expands it, touching again folds it, Escape closes and returns focus', async ({ page }) => {
+    await page.goto('/topology?static=1');
     const graph = page.getByTestId('graph');
     await expect(graph).toBeVisible();
     await settled(page);
@@ -90,7 +113,7 @@ test.describe('topology', () => {
     await expect(page.getByRole('heading', { name: 'Neo4j' })).toBeVisible();
   });
   test('nodes can be dragged without selecting them', async ({ page }) => {
-    await page.goto('/topology');
+    await page.goto('/topology?static=1');
     await settled(page);
     const node = page.getByTestId('graph').getByRole('button', { name: 'Projects' });
     const before = await node.boundingBox();
@@ -102,7 +125,7 @@ test.describe('topology', () => {
     await expect(page.getByTestId('detail-panel')).toContainText('Select a node');
   });
   test('filters change visible clusters and reset restores', async ({ page }) => {
-    await page.goto('/topology');
+    await page.goto('/topology?static=1');
     const graph = page.getByTestId('graph');
     await settled(page);
     await page.getByRole('button', { name: 'Networking', exact: true }).click();
@@ -123,13 +146,13 @@ test.describe('topology', () => {
     expect(errors).toEqual([]);
   });
   test('list view is reachable and shows clusters', async ({ page }) => {
-    await page.goto('/topology');
+    await page.goto('/topology?static=1');
     await page.getByRole('button', { name: /Show list/ }).click();
     await expect(page.getByText('GenAI & Agentic AI').first()).toBeVisible();
   });
   test('narrow screens open the graph directly, with the list one tap away', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/topology');
+    await page.goto('/topology?static=1');
     await expect(page.getByRole('button', { name: /Show list/ })).toBeVisible();
     await page.waitForSelector('svg.kg[data-settled="true"]', { timeout: 20000 });
     await expect(page.getByTestId('graph').getByRole('button', { name: 'Projects' })).toBeVisible();

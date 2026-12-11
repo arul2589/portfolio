@@ -7,6 +7,7 @@ import { ListView } from './ListView';
 import { DetailPanel } from './DetailPanel';
 import { computeVisible, filters, getNode, isExpandable, resolveDeepLink, type Filter } from './model';
 import { clusterIds } from '../../data/topology';
+import { useAutoBuild } from './useAutoBuild';
 
 const btn =
   'inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm text-fg transition-colors hover:border-muted disabled:cursor-not-allowed disabled:opacity-40';
@@ -34,6 +35,7 @@ function Explorer() {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(initial?.expanded ?? []));
   const [filter, setFilter] = useState<Filter>('all');
   const graph = useRef<ForceGraphHandle>(null);
+  const stopAuto = useAutoBuild(!initial && params.get('static') !== '1', setExpanded);
   const [listChoice, setListChoice] = useState<boolean | null>(null);
   // The graph is the default on every screen size; the list is an opt-in alternative.
   const listView = listChoice ?? false;
@@ -76,6 +78,7 @@ function Explorer() {
 
   const select = useCallback(
     (id: string, el: HTMLElement, viaKeyboard: boolean) => {
+      stopAuto();
       const n = getNode(id);
       if (!n) return;
       trigger.current = el;
@@ -99,7 +102,7 @@ function Explorer() {
         else if (window.matchMedia('(max-width: 1023px)').matches) panelRef.current?.scrollIntoView({ block: 'nearest' });
       });
     },
-    [writeParam],
+    [writeParam, stopAuto],
   );
 
   const close = useCallback(() => {
@@ -130,6 +133,7 @@ function Explorer() {
   }, [selectedId, close]);
 
   const applyFilter = (f: Filter) => {
+    stopAuto();
     setFilter(f);
     const c = filters.find((x) => x.id === f)?.cluster;
     setExpanded(new Set(c ? [c] : []));
@@ -139,6 +143,7 @@ function Explorer() {
   };
 
   const reset = () => {
+    stopAuto();
     setFilter('all');
     setExpanded(new Set());
     setSelectedId(null);
@@ -147,7 +152,7 @@ function Explorer() {
     graph.current?.fit();
   };
 
-  const collapseAll = () => setExpanded(new Set());
+  const collapseAll = () => { stopAuto(); setExpanded(new Set()); };
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
