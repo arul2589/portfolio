@@ -10,19 +10,19 @@ const LABELS: Record<string, string> = { b1: 'Resume', b2: 'LinkedIn', b3: 'GitH
 
 /** Slots the "cursors" draw, in order. `cls` is the wireframe shape of each slot. */
 const slots = [
-  { id: 'avatar', cls: 'h-20 w-20 shrink-0 rounded-full sm:h-28 sm:w-28' },
+  { id: 'avatar', cls: 'h-24 w-24 shrink-0 rounded-full sm:h-36 sm:w-36' },
   { id: 'name', cls: 'h-10 w-64 max-w-full rounded-lg sm:h-12 sm:w-96' },
   { id: 'sub', cls: 'h-6 w-72 max-w-full rounded-md sm:w-[28rem]' },
-  { id: 'l1', cls: 'h-3 w-60 max-w-full rounded sm:w-96' },
-  { id: 'l2', cls: 'h-3 w-44 max-w-full rounded sm:w-72' },
+  { id: 'l1', cls: 'h-7 w-72 max-w-full rounded-md sm:h-8 sm:w-[28rem]' },
+  { id: 'l2', cls: 'h-7 w-72 max-w-full rounded-md sm:h-8 sm:w-[28rem]' },
   { id: 'b1', cls: 'h-9 w-24 rounded-xl' },
   { id: 'b2', cls: 'h-9 w-20 rounded-xl' },
   { id: 'b3', cls: 'h-9 w-20 rounded-xl' },
-  { id: 'c1', cls: 'h-16 rounded-2xl' },
-  { id: 'c2', cls: 'h-16 rounded-2xl' },
-  { id: 'c3', cls: 'h-16 rounded-2xl' },
-  { id: 'c4', cls: 'h-16 rounded-2xl' },
-  { id: 'graph', cls: 'h-28 w-full rounded-2xl sm:h-36' },
+  { id: 'c1', cls: 'h-16 rounded-2xl sm:h-20' },
+  { id: 'c2', cls: 'h-16 rounded-2xl sm:h-20' },
+  { id: 'c3', cls: 'h-16 rounded-2xl sm:h-20' },
+  { id: 'c4', cls: 'h-16 rounded-2xl sm:h-20' },
+  { id: 'graph', cls: 'h-32 w-full rounded-2xl sm:h-44' },
 ] as const;
 
 const KEY = 'introSeen';
@@ -86,7 +86,7 @@ export function IntroBuild({ onDone }: { onDone: () => void }) {
       if (!r) return { x: 0, y: 0 };
       if (phase === 1) return { x: r.right - 6, y: r.bottom - 6 };
       if (phase === 2) return i === 1 ? { x: r.left + 10 + Math.min(typed, profile.name.length) * 12, y: r.bottom - 6 } : { x: r.right - 6, y: r.bottom + 4 };
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      return { x: r.right - 10, y: r.bottom - 8 };
     }));
   }, [phase, typed]);
 
@@ -166,7 +166,7 @@ function Slot({
       {photo && coloured && profile.photo ? <img src={profile.photo} alt="" className="-mx-2 h-full w-[calc(100%+1rem)] object-cover object-top" /> : null}
       {mini && coloured ? <MiniGraph /> : null}
       {text ? (
-        <span className={`whitespace-nowrap ${small ? 'text-xs font-semibold text-fg sm:text-sm' : 'font-bold'} ${big ? 'bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-2xl text-transparent sm:text-4xl' : 'text-[10px] text-fg sm:text-base'}`}>
+        <span className={`whitespace-nowrap ${small ? 'text-xs font-semibold text-fg sm:text-sm' : 'font-bold'} ${big ? 'bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-2xl text-transparent sm:text-4xl' : 'text-[11px] text-fg sm:text-base'}`}>
           {text}
         </span>
       ) : null}
@@ -174,15 +174,18 @@ function Slot({
   );
 }
 
-const MINI: [number, number][] = [[50, 50], [20, 28], [80, 28], [22, 74], [78, 72], [50, 14], [50, 88], [36, 50], [66, 50]];
+const MINI: [number, number][] = [
+  [150, 50], [60, 22], [240, 22], [40, 70], [260, 74], [105, 85], [195, 85], [105, 14], [195, 14], [10, 45], [290, 45], [75, 48], [225, 52],
+];
+const EDGES: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [1, 9], [2, 10], [3, 11], [4, 12], [1, 7], [2, 8], [5, 3], [6, 4], [0, 11], [0, 12]];
 function MiniGraph() {
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" className="h-full w-full">
-      {MINI.slice(1).map(([x, y], k) => (
-        <line key={`l${k}`} x1="50" y1="50" x2={x} y2={y} stroke="#5b6b86" strokeWidth="0.8" />
+    <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet" className="h-full w-full" style={{ filter: 'drop-shadow(0 0 4px rgba(167,139,250,0.7))' }}>
+      {EDGES.map(([a, b], k) => (
+        <line key={k} x1={MINI[a][0]} y1={MINI[a][1]} x2={MINI[b][0]} y2={MINI[b][1]} stroke="#7c8db0" strokeWidth="0.9" strokeDasharray="3 3" className="kg-fade-in" />
       ))}
       {MINI.map(([x, y], k) => (
-        <circle key={k} cx={x} cy={y} r={k === 0 ? 5 : 3} fill={COLOURS[k % 4]} className="kg-pop" />
+        <circle key={k} cx={x} cy={y} r={k === 0 ? 7 : 3.6} fill={COLOURS[k % 4]} className="kg-pop" />
       ))}
     </svg>
   );
