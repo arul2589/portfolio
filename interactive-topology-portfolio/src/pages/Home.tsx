@@ -8,7 +8,7 @@ import { IntroBuild, shouldPlayIntro } from '../features/home/IntroBuild';
 import { HomeGraph } from '../features/home/HomeGraph';
 import { ProjectCard } from '../features/projects/ProjectCard';
 
-const featured = ['graph-rag', 'ai-customer-support', 'multi-agent-support', 'juju-kids-academy'];
+const featured = ['graph-rag', 'ai-customer-support', 'juju-helpdesk', 'juju-kids-academy'];
 
 const expertise = [
   { label: 'GenAI & Agentic AI', note: 'Agents, RAG, GraphRAG', box: 'border-ai/40 bg-ai/10', text: 'text-ai' },
