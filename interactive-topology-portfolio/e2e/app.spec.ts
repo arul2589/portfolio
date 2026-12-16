@@ -71,13 +71,15 @@ test.describe('intro', () => {
 });
 
 test.describe('topology', () => {
-  test('the graph builds itself on open and stops when the visitor takes over', async ({ page }) => {
+  test('the graph starts collapsed and stays that way until the visitor opens a node', async ({ page }) => {
     await page.goto('/topology');
     const graph = page.getByTestId('graph');
+    await expect(graph).toBeVisible();
+    await page.waitForTimeout(4000);
     await expect(graph.getByRole('button', { name: 'Knowledge Graph RAG' })).toHaveCount(0);
-    // Without any interaction the clusters open one after another.
-    await expect(graph.getByRole('button', { name: 'Knowledge Graph RAG' })).toBeVisible({ timeout: 15000 });
-    await expect(graph.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(graph.getByRole('button', { name: 'Projects' })).toHaveAttribute('aria-expanded', 'false');
+    await graph.getByRole('button', { name: 'Projects' }).click();
+    await expect(graph.getByRole('button', { name: 'Knowledge Graph RAG' })).toBeVisible();
   });
   test('touching a node expands it, touching again folds it, Escape closes and returns focus', async ({ page }) => {
     await page.goto('/topology?static=1');

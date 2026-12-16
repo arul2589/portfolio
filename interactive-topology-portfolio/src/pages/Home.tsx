@@ -70,7 +70,7 @@ export function Home() {
       </section>
       </Reveal>
 
-      <HomeGraph active={!intro} />
+      <HomeGraph />
 
       <Reveal>
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="journey-h">
