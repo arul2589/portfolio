@@ -16,5 +16,6 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'warn',
     },
   },
-  { files: ['**/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['**/*.mjs', 'server/**/*.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['server/admin/admin.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
 );

@@ -16,10 +16,10 @@ export const profile = {
   email: 'arulmurugan@live.in',
   phone: '+91 81246 81717',
   phoneHref: 'tel:+918124681717',
-  siteUrl: 'https://charu.tech',
+  siteUrl: 'https://arul.website',
   stats: [
     { value: '16+', label: 'years of enterprise IT' },
     { value: '10+', label: 'years in Infoblox DDI' },
     { value: 'AI + automation', label: 'agents, RAG and infrastructure' },
   ],
-} as const;
+};

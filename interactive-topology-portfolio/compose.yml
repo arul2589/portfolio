@@ -1,9 +1,11 @@
 # Runs behind the EXISTING Traefik (docker provider, may run in host network mode).
-# No external network: Traefik reaches the container over its own project network.
-# Container/router names are "topology-portfolio" so they cannot collide with the earlier v1 "portfolio" service.
+# Two services from ONE image: the static site (nginx) and the admin server (node).
+# Traefik sends /api, /admin and /uploads to the admin server and everything else to the site.
+# Edited content lives in the "portfolio-data" volume, so redeploying the image never loses it.
 services:
   topology-portfolio:
-    build: .
+    image: ghcr.io/arul2589/charu-portfolio:latest
+    pull_policy: always
     container_name: topology-portfolio
     restart: unless-stopped
     read_only: true
@@ -15,8 +17,42 @@ services:
       - ALL
     labels:
       - traefik.enable=true
-      - traefik.http.routers.topology-portfolio.rule=Host(`${PORTFOLIO_HOST:-charu.tech}`)
+      - traefik.http.routers.topology-portfolio.rule=Host(`${PORTFOLIO_HOST:-charu.tech}`) || Host(`arul.website`) || Host(`www.arul.website`)
+      - traefik.http.routers.topology-portfolio.priority=1
       - traefik.http.routers.topology-portfolio.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
       - traefik.http.routers.topology-portfolio.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
       - traefik.http.services.topology-portfolio.loadbalancer.server.port=8080
 
+  portfolio-admin:
+    image: ghcr.io/arul2589/charu-portfolio:latest
+    pull_policy: always
+    container_name: portfolio-admin
+    restart: unless-stopped
+    entrypoint: ["node", "/srv-admin/index.js"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - portfolio-data:/data
+    environment:
+      - ADMIN_SETUP_CODE=${ADMIN_SETUP_CODE:-}
+      - DATA_DIR=/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.portfolio-admin.rule=(Host(`${PORTFOLIO_HOST:-charu.tech}`) || Host(`arul.website`) || Host(`www.arul.website`)) && (PathPrefix(`/api/`) || PathPrefix(`/admin`) || PathPrefix(`/uploads/`))
+      - traefik.http.routers.portfolio-admin.priority=100
+      - traefik.http.routers.portfolio-admin.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.portfolio-admin.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.portfolio-admin.loadbalancer.server.port=3000
+
+volumes:
+  portfolio-data:

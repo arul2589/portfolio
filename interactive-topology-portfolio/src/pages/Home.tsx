@@ -1,5 +1,6 @@
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
+import { site } from '../data/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { DownloadLink, ExtLink, LinkButton } from '../components/ui';
 import { useState } from 'react';
@@ -8,22 +9,13 @@ import { IntroBuild, shouldPlayIntro } from '../features/home/IntroBuild';
 import { HomeGraph } from '../features/home/HomeGraph';
 import { ProjectCard } from '../features/projects/ProjectCard';
 
-const featured = ['graph-rag', 'ai-customer-support', 'juju-helpdesk', 'juju-kids-academy'];
-
-const expertise = [
-  { label: 'GenAI & Agentic AI', note: 'Agents, RAG, GraphRAG', box: 'border-ai/40 bg-ai/10', text: 'text-ai' },
-  { label: 'Infoblox DDI', note: '10+ years, DNS · DHCP · IPAM', box: 'border-infra/40 bg-infra/10', text: 'text-infra' },
-  { label: 'Automation', note: 'Terraform · Ansible · Jenkins', box: 'border-net/40 bg-net/10', text: 'text-net' },
-  { label: 'Cloud & Networking', note: 'AWS · Routing · Firewalls', box: 'border-exp/40 bg-exp/10', text: 'text-exp' },
+const BOX = [
+  { box: 'border-ai/40 bg-ai/10', text: 'text-ai' },
+  { box: 'border-infra/40 bg-infra/10', text: 'text-infra' },
+  { box: 'border-net/40 bg-net/10', text: 'text-net' },
+  { box: 'border-exp/40 bg-exp/10', text: 'text-exp' },
 ];
-
-const milestones = [
-  { year: '2010', text: 'Started in network support on the AT&T / IBM project (Kaizen).', dot: 'bg-exp' },
-  { year: '2011', text: 'Joined AT&T: data center switching, routing, firewalls, WAN and DMZ.', dot: 'bg-net' },
-  { year: '2016', text: 'Moved to Infoblox DDI: Grid upgrades, DNS/DHCP migrations, CDAT certified.', dot: 'bg-infra' },
-  { year: '2024', text: 'HCLTech: cloud-integrated DDI with AWS, Terraform, Ansible and Jenkins.', dot: 'bg-ai' },
-  { year: '2026', text: 'Building AI agents, RAG apps and live automation projects.', dot: 'bg-ok' },
-];
+const DOTS = ['bg-exp', 'bg-net', 'bg-infra', 'bg-ai', 'bg-ok'];
 
 export function Home() {
   const [intro, setIntro] = useState(() => shouldPlayIntro());
@@ -32,7 +24,7 @@ export function Home() {
     'Infrastructure automation engineer with 16+ years in enterprise infrastructure and 10+ years in Infoblox DDI, building AI agents, RAG applications and automation.',
     '/',
   );
-  const shown = featured.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
+  const shown = site.featured.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
 
   return (
     <>
@@ -53,10 +45,8 @@ export function Home() {
             <h1 id="hero-h" className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               <span className="name-gradient bg-gradient-to-r from-ai via-infra to-net bg-clip-text text-transparent">{profile.name}</span>
             </h1>
-            <p className="mt-2 text-lg text-fg">Infrastructure Automation Engineer · GenAI &amp; Agentic AI</p>
-            <p className="mt-3 max-w-xl text-muted">
-              16+ years in enterprise infrastructure, 10+ in Infoblox DDI. I now build AI agents, RAG apps and automation on top of that real operations experience.
-            </p>
+            <p className="mt-2 text-lg text-fg">{site.tagline}</p>
+            <p className="mt-3 max-w-xl text-muted">{site.intro}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
               <DownloadLink href={profile.resumeHref} variant="primary">Resume (PDF)</DownloadLink>
               <ExtLink href={profile.linkedin} variant="secondary">LinkedIn</ExtLink>
@@ -70,9 +60,9 @@ export function Home() {
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="exp-h">
         <h2 id="exp-h" className="h-accent mb-5 text-2xl font-bold">What I do</h2>
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {expertise.map((e, i) => (
-            <Reveal key={e.label} delay={i * 130} as="li" className={`lift rounded-2xl border p-4 ${e.box}`}>
-              <p className={`font-semibold ${e.text}`}>{e.label}</p>
+          {site.expertise.map((e, i) => (
+            <Reveal key={e.label} delay={i * 130} as="li" className={`lift rounded-2xl border p-4 ${BOX[i % 4].box}`}>
+              <p className={`font-semibold ${BOX[i % 4].text}`}>{e.label}</p>
               <p className="mt-1 text-sm text-muted">{e.note}</p>
             </Reveal>
           ))}
@@ -86,9 +76,9 @@ export function Home() {
       <section className="mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="journey-h">
         <h2 id="journey-h" className="h-accent mb-5 text-2xl font-bold">My journey</h2>
         <ol className="space-y-3 border-l border-line pl-5">
-          {milestones.map((m) => (
-            <li key={m.year} className="relative">
-              <span className={`absolute -left-[26px] top-1.5 h-3 w-3 rounded-full ${m.dot}`} aria-hidden="true" />
+          {site.milestones.map((m, i) => (
+            <li key={`${m.year}-${i}`} className="relative">
+              <span className={`absolute -left-[26px] top-1.5 h-3 w-3 rounded-full ${DOTS[i % 5]}`} aria-hidden="true" />
               <span className="font-mono text-sm font-semibold text-fg">{m.year}</span>
               <span className="ml-3 text-muted">{m.text}</span>
             </li>
@@ -117,7 +107,7 @@ export function Home() {
       <section className="mx-auto mt-14 w-full max-w-5xl px-4 pb-4 sm:px-6" aria-labelledby="contact-h">
         <div className="connect-card rounded-3xl border border-ai/40 bg-surface p-8 text-center">
           <h2 id="contact-h" className="text-2xl font-bold sm:text-3xl">Let’s connect</h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted">Open to GenAI, Agentic AI and infrastructure automation roles, and to AI and automation projects.</p>
+          <p className="mx-auto mt-3 max-w-xl text-muted">{site.connectText}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <LinkButton to="/contact" variant="primary">Contact</LinkButton>
             <DownloadLink href={profile.resumeHref} variant="secondary">Resume (PDF)</DownloadLink>

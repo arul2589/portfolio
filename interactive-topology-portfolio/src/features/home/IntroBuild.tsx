@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { profile } from '../../data/profile';
+import { site } from '../../data/site';
 
 const COLOURS = ['#a78bfa', '#38bdf8', '#2dd4bf', '#fbbf24'];
 const FILLS = ['bg-ai/20 border-ai', 'bg-infra/20 border-infra', 'bg-net/20 border-net', 'bg-exp/20 border-exp'];
-const SUB = 'Infrastructure Automation Engineer · GenAI & Agentic AI';
-const L1 = '16+ years in enterprise infrastructure,';
-const L2 = '10+ in Infoblox DDI. Now building AI agents.';
-const LABELS: Record<string, string> = { b1: 'Resume', b2: 'LinkedIn', b3: 'GitHub', c1: 'GenAI & Agentic', c2: 'Infoblox DDI', c3: 'Automation', c4: 'Cloud & Network' };
+const SUB = site.tagline;
+const L1 = site.introLines[0] ?? '';
+const L2 = site.introLines[1] ?? '';
+const LABELS: Record<string, string> = { b1: 'Resume', b2: 'LinkedIn', b3: 'GitHub', c1: site.expertise[0]?.label ?? '', c2: site.expertise[1]?.label ?? '', c3: site.expertise[2]?.label ?? '', c4: site.expertise[3]?.label ?? '' };
 
 /** Slots the "cursors" draw, in order. `cls` is the wireframe shape of each slot. */
 const slots = [
